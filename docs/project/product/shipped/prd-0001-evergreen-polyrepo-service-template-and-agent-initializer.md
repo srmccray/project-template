@@ -1,8 +1,9 @@
 ---
 id: '0001'
 title: Evergreen Polyrepo Service Template & Agent Initializer
-status: Accepted
+status: Shipped
 created: 2026-12-25
+shipped_date: 2026-12-25
 target_persona: Nina, Priya, Devon
 component: core
 ---
@@ -28,6 +29,6 @@ component: core
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0001`: Backend chassis, identity-client BFF, Alembic, Dockerfile, and platform-ci workflows](../../backlog/refined/0001-backend-chassis-bff-alembic-dockerfile-and-ci.md)
-- [`TASK-0002`: Platform-CDK stack and minimal WCAG AA React/Vite web shell](../../backlog/refined/0002-platform-cdk-stack-and-minimal-web-shell.md)
-- [`TASK-0003`: Agent-native init_project.py, dev.py local DX, and Diataxis docs](../../backlog/refined/0003-agent-initializer-dev-dx-and-diataxis-docs.md)
+- [`TASK-0001`: Backend chassis, identity-client BFF, Alembic, Dockerfile, and platform-ci workflows](../../backlog/complete/0001-backend-chassis-bff-alembic-dockerfile-and-ci.md)
+- [`TASK-0002`: Platform-CDK stack and minimal WCAG AA React/Vite web shell](../../backlog/complete/0002-platform-cdk-stack-and-minimal-web-shell.md)
+- [`TASK-0003`: Agent-native init_project.py, dev.py local DX, and Diataxis docs](../../backlog/complete/0003-agent-initializer-dev-dx-and-diataxis-docs.md)

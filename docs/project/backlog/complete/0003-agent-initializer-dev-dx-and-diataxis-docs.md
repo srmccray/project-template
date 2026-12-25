@@ -1,7 +1,9 @@
 ---
 id: '0003'
 title: "Agent-native init_project.py, dev.py local DX, and Diataxis docs"
-status: Refined
+status: Complete
+completed: 2026-12-25
+prs: ["#2"]
 created: 2026-12-25
 target_bc: scripts
 allows_dependencies: false

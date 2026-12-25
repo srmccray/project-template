@@ -2,6 +2,6 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0001 (Refined)**: [`0001-backend-chassis-bff-alembic-dockerfile-and-ci`](refined/0001-backend-chassis-bff-alembic-dockerfile-and-ci.md)
-- **TASK-0002 (Refined)**: [`0002-platform-cdk-stack-and-minimal-web-shell`](refined/0002-platform-cdk-stack-and-minimal-web-shell.md)
-- **TASK-0003 (Refined)**: [`0003-agent-initializer-dev-dx-and-diataxis-docs`](refined/0003-agent-initializer-dev-dx-and-diataxis-docs.md)
+- **TASK-0001 (Complete)**: [`0001-backend-chassis-bff-alembic-dockerfile-and-ci`](complete/0001-backend-chassis-bff-alembic-dockerfile-and-ci.md)
+- **TASK-0002 (Complete)**: [`0002-platform-cdk-stack-and-minimal-web-shell`](complete/0002-platform-cdk-stack-and-minimal-web-shell.md)
+- **TASK-0003 (Complete)**: [`0003-agent-initializer-dev-dx-and-diataxis-docs`](complete/0003-agent-initializer-dev-dx-and-diataxis-docs.md)

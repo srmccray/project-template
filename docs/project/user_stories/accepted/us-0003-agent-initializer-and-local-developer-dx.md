@@ -15,7 +15,7 @@ scenarios:
 # US-0003 — Non-Interactive Agent Initializer and Local Developer Sandbox
 
 ## Governing PRD
-- [`PRD-0001: Evergreen Polyrepo Service Template & Agent Initializer`](../../product/accepted/prd-0001-evergreen-polyrepo-service-template-and-agent-initializer.md)
+- [`PRD-0001: Evergreen Polyrepo Service Template & Agent Initializer`](../../product/shipped/prd-0001-evergreen-polyrepo-service-template-and-agent-initializer.md)
 
 ## Acceptance Criteria
 
