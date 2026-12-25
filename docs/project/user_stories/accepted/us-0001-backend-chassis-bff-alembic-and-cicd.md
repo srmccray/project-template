@@ -15,7 +15,7 @@ scenarios:
 # US-0001 — Backend Chassis, Identity BFF, Alembic, and CI/CD Workflows
 
 ## Governing PRD
-- [`PRD-0001: Evergreen Polyrepo Service Template & Agent Initializer`](../../product/accepted/prd-0001-evergreen-polyrepo-service-template-and-agent-initializer.md)
+- [`PRD-0001: Evergreen Polyrepo Service Template & Agent Initializer`](../../product/shipped/prd-0001-evergreen-polyrepo-service-template-and-agent-initializer.md)
 
 ## Acceptance Criteria
 

@@ -1,7 +1,9 @@
 ---
 id: '0001'
 title: "Backend chassis, identity-client BFF, Alembic, Dockerfile, and platform-ci workflows"
-status: Refined
+status: Complete
+completed: 2026-12-25
+prs: ["#2"]
 created: 2026-12-25
 target_bc: composition
 allows_dependencies: true

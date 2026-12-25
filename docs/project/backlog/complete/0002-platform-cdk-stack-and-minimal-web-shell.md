@@ -1,7 +1,9 @@
 ---
 id: '0002'
 title: "Platform-CDK stack and minimal WCAG AA React/Vite web shell"
-status: Refined
+status: Complete
+completed: 2026-12-25
+prs: ["#2"]
 created: 2026-12-25
 target_bc: infra
 allows_dependencies: true
