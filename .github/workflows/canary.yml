@@ -1,0 +1,18 @@
+name: Canary (project-template)
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    uses: srmccray/platform-ci/.github/workflows/reusable-canary.yml@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+    with:
+      base-url: ${{ vars.SERVICE_URL }}
+      check-db-mode: "daily-hour"
+      check-db-hour-utc: "14"
+      smoke-spa-expect-redirect: "/api/v1/auth/resume"

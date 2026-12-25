@@ -1,0 +1,125 @@
+name: CI Quality Gate (project-template)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  specops-gate:
+    name: SpecOps Fast Invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python & uv
+        uses: srmccray/platform-ci/actions/setup-toolchain@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+
+      - name: Verify dependency lockfile integrity
+        run: uv lock --check
+
+      - name: Verify SpecOps invariants, supply-chain & PMaC graph
+        run: |
+          uv run platform-ci invariants --all
+          uv run platform-ci supply-chain
+          uv run platform-ci specops-guard --check-graph
+
+      - name: Enforce active Refined SpecOps-Task on non-docs PRs
+        if: github.event_name == 'pull_request'
+        run: uv run platform-ci specops-guard --verify-pr --base-ref origin/${{ github.base_ref }}
+
+  backend:
+    name: Backend Lint, Types, Audit, Postgres & Tests
+    needs: [specops-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python & uv
+        uses: srmccray/platform-ci/actions/setup-toolchain@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+
+      - name: Run Ruff lint & format checks
+        run: |
+          uv run ruff check src tests scripts lambda_handler.py
+          uv run ruff format --check src tests scripts lambda_handler.py
+
+      - name: Run mypy static type checks
+        run: uv run mypy src scripts lambda_handler.py
+
+      - name: Run pip-audit supply-chain vulnerability scan
+        run: |
+          uv export --frozen --no-editable --no-hashes --no-emit-project -o /tmp/audit-reqs.txt
+          grep -v "git+https://" /tmp/audit-reqs.txt > /tmp/audit-pypi.txt || true
+          uv run pip-audit -r /tmp/audit-pypi.txt --no-deps --disable-pip
+          rm -f /tmp/audit-reqs.txt /tmp/audit-pypi.txt
+
+      - name: Verify Alembic upgrade, downgrade, and re-upgrade on PostgreSQL 16
+        env:
+          DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app_ci
+          DATABASE_URL_UNPOOLED: postgresql+asyncpg://app:app@localhost:5432/app_ci
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+      - name: Execute blackbox, BDD & property test suite
+        run: uv run pytest
+
+  container:
+    name: Native ARM64 Lambda Container & Trivy Scan
+    needs: [specops-gate]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Verify ARM64 Lambda container and Trivy scan
+        uses: srmccray/platform-ci/actions/verify-lambda-container@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+        with:
+          image-tag: project-template-lambda:ci
+          use-qemu: "false"
+
+  preflight-and-invariants:
+    name: SpecOps Invariant & Health Check
+    needs: [specops-gate, backend, container]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all CI jobs passed
+        run: |
+          for res in "${{ needs.specops-gate.result }}" "${{ needs.backend.result }}" "${{ needs.container.result }}"; do
+            if [ "$res" != "success" ]; then
+              echo "Dependent CI job failed ($res)"
+              exit 1
+            fi
+          done

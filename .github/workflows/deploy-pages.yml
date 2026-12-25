@@ -1,0 +1,26 @@
+name: Deploy Pages (project-template)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-pages.yml@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+    with:
+      site-title: "project-template"
+      base-url: "/project-template/"
+      openapi-file: "web/openapi.json"
