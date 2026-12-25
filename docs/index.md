@@ -1,18 +1,13 @@
 # project-template Documentation
 
-Welcome to **project-template**, managed via **SpecOps**—the autonomous Project Management as Code (PMaC) engine.
+Architecture and operational documentation following the Diataxis framework.
 
-This documentation follows the 4-quadrant **Diataxis framework**:
+## How-To Guides
+- [Agent New Project Onboarding](how-to/agent-new-project-onboarding.md)
+- [External AWS, Identity, and GitHub Bootstrap](how-to/external-aws-and-github-bootstrap.md)
 
-- **Tutorials**: Step-by-step onboarding walkthroughs.
-- **How-To Guides**: Practical recipes solving everyday operational challenges.
-- **Technical Reference**: Authoritative documentation of CLI interfaces and architecture.
-- **Explanation**: In-depth design philosophy, domain boundaries, and hard invariants.
+## Reference
+- [`init_project.py` & `dev.py` CLI Reference](reference/init-project-cli.md)
 
----
-
-## Interactive 2D Graph Visualizer
-
-Explore our living project dependency graph in real time:
-
-👉 **[Launch Interactive 2D Graph Visualizer](visualizer/)**
+## Governance & Architecture
+- [Architecture Decision Records (`docs/project/adrs/REGISTRY.md`)](project/adrs/REGISTRY.md)

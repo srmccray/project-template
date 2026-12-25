@@ -1,1 +1,0 @@
-{"root":["./src/app.test.tsx","./src/app.tsx","./src/sessiongate.tsx","./src/main.tsx","./src/test-setup.ts","./src/api/client.ts","./src/api/session.test.ts","./src/api/session.ts","./src/api/dist/schema.generated.ts","./e2e/shell.spec.ts","./vite.config.ts","./playwright.config.ts"],"version":"5.6.3"}
