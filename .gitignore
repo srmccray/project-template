@@ -1,0 +1,29 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+mutants/
+.coverage
+
+# Node / CDK / Web
+node_modules/
+.cdk.out/
+cdk.out/
+dist/
+site/
+web/dist/
+web/src/api/dist/
+web/playwright-report/
+web/test-results/
+
+# Local runtime & worktrees
+.local/
+.env
+.env.local
+.worktrees/
+.DS_Store
