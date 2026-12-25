@@ -1,0 +1,28 @@
+# ARM64 Lambda container image: digest-pinned base images, --require-hashes PyPI wheels,
+# and SHA-pinned identity-client (no *.md COPYs so CDK firstDeploy asset excludes never fail).
+FROM public.ecr.aws/lambda/python:3.13@sha256:52dd585ea7dcaf2f13d7fc3c8413472c9afac1747dd56177e37bdaa94852c23a AS builder
+
+COPY --from=ghcr.io/astral-sh/uv:0.9.26@sha256:9a23023be68b2ed09750ae636228e903a54a05ea56ed03a934d00fe9fbeded4b /uv /bin/uv
+
+RUN (dnf install -y git || microdnf install -y git) && (dnf clean all || true)
+
+WORKDIR /build
+
+COPY pyproject.toml uv.lock ./
+
+RUN uv export --frozen --no-dev --no-editable --no-emit-project --no-emit-package identity-client -o requirements.txt \
+    && uv pip install --python /var/lang/bin/python3 --target /opt/deps --compile-bytecode --require-hashes -r requirements.txt \
+    && uv pip install --python /var/lang/bin/python3 --target /opt/deps --compile-bytecode --no-deps \
+       "identity-client @ git+https://github.com/srmccray/identity-service.git@2428a6330c2b64ab7e9dadbb0f2f192d5eedf0de#subdirectory=packages/identity-client"
+
+FROM public.ecr.aws/lambda/python:3.13@sha256:52dd585ea7dcaf2f13d7fc3c8413472c9afac1747dd56177e37bdaa94852c23a
+
+COPY --from=builder /opt/deps ${LAMBDA_TASK_ROOT}
+COPY src ${LAMBDA_TASK_ROOT}/src
+COPY lambda_handler.py ${LAMBDA_TASK_ROOT}/lambda_handler.py
+
+RUN /var/lang/bin/python3 -m compileall -q -j 0 ${LAMBDA_TASK_ROOT}/src ${LAMBDA_TASK_ROOT}/lambda_handler.py
+
+ENV PYTHONPATH=${LAMBDA_TASK_ROOT}/src:${LAMBDA_TASK_ROOT}
+
+CMD ["lambda_handler.handler"]

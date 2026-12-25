@@ -1,0 +1,19 @@
+name: Update pin PRs
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-pin-prs
+  cancel-in-progress: true
+
+jobs:
+  update:
+    uses: srmccray/platform-ci/.github/workflows/reusable-update-pin-prs.yml@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+    secrets:
+      client-id: ${{ secrets.PLATFORM_BOT_CLIENT_ID }}
+      private-key: ${{ secrets.PLATFORM_BOT_PRIVATE_KEY }}
