@@ -108,16 +108,66 @@ jobs:
           image-tag: project-template-lambda:ci
           use-qemu: "false"
 
+  frontend:
+    name: Frontend (Vite, TypeScript, Playwright)
+    needs: [specops-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up Python, uv & Node.js
+        uses: srmccray/platform-ci/actions/setup-toolchain@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+        with:
+          setup-node: "true"
+          node-cache-dependency-path: "web/package-lock.json"
+          sync-args: "--locked"
+      - name: Check OpenAPI schema sync
+        run: uv run python scripts/export_openapi.py --check
+      - name: Install web dependencies
+        run: npm --prefix web ci --ignore-scripts
+      - name: Run frontend lint, typecheck, unit tests, and build
+        run: |
+          npm --prefix web run lint
+          npm --prefix web run typecheck
+          npm --prefix web test
+          npm --prefix web run build
+      - name: Install Playwright Chromium
+        run: npx --prefix web playwright install chromium --with-deps
+      - name: Run Playwright accessibility smoke tests
+        run: npm --prefix web run test:e2e
+
+  infra:
+    name: CDK Infrastructure
+    needs: [specops-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up Node.js
+        uses: srmccray/platform-ci/actions/setup-toolchain@0a5310cde6cfabc4aa26bc11b1091486c53a3d47 # v0.5.0
+        with:
+          setup-node: "true"
+          node-cache-dependency-path: "infra/package-lock.json"
+          sync: "false"
+      - name: Install infra dependencies
+        run: npm --prefix infra ci --ignore-scripts
+      - name: Run CDK unit tests and synth
+        run: |
+          npm --prefix infra test
+          cd infra && npx cdk synth --quiet
+
   preflight-and-invariants:
     name: SpecOps Invariant & Health Check
-    needs: [specops-gate, backend, container]
+    needs: [specops-gate, backend, container, frontend, infra]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Verify all CI jobs passed
         run: |
-          for res in "${{ needs.specops-gate.result }}" "${{ needs.backend.result }}" "${{ needs.container.result }}"; do
+          for res in "${{ needs.specops-gate.result }}" "${{ needs.backend.result }}" "${{ needs.container.result }}" "${{ needs.frontend.result }}" "${{ needs.infra.result }}"; do
             if [ "$res" != "success" ]; then
               echo "Dependent CI job failed ($res)"
               exit 1
