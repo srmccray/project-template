@@ -1,0 +1,66 @@
+[project]
+name = "project-template"
+repo = "https://github.com/srmccray/project-template.git"
+docs_dir = "docs/project"
+site_output = "dist/site"
+
+[architecture]
+file_length_limit = 500
+buffer_target = 10
+buffer_warning_threshold = 6
+
+components = [
+  { id = "core", name = "Core Settings, Domain Validation, SSM & Database Helpers", path = "src/core" },
+  { id = "composition", name = "FastAPI Composition Root, BFF Auth & Health Frontdoor", path = "src/composition" },
+  { id = "web", name = "React 18 + Strict TS + Vite Web Shell", path = "web" },
+  { id = "infra", name = "AWS CDK Serverless Infrastructure (@srmccray/platform-cdk)", path = "infra" },
+  { id = "scripts", name = "Initializer, Local DX & OpenAPI Scripts", path = "scripts" }
+]
+
+[vertical_slices]
+slices = [
+  { type = "spike", name = "Architectural Spike", prefix = "SPIKE:", requires_adr = true },
+  { type = "domain", name = "Domain Model & State Handlers" },
+  { type = "api", name = "Public API Contracts" },
+  { type = "ui", name = "User Interface & Component Stories" },
+  { type = "test", name = "Blackbox Frontdoor Test Suite" }
+]
+
+[quality]
+testing_style = "blackbox-frontdoor"
+require_bdd = true
+preflight = [
+  "uv lock --check",
+  "uv run platform-ci invariants --all",
+  "uv run platform-ci supply-chain",
+  "uv run platform-ci specops-guard --check-graph",
+  "uv run ruff check src tests scripts lambda_handler.py",
+  "uv run ruff format --check src tests scripts lambda_handler.py",
+  "uv run mypy src scripts lambda_handler.py",
+  "uv run pytest",
+  "uv run python scripts/export_openapi.py --check",
+  "npm --prefix web run lint",
+  "npm --prefix web run typecheck",
+  "npm --prefix web test",
+  "npm --prefix infra test"
+]
+
+[execution]
+agent_command = "agy --dangerously-skip-permissions -p {prompt}"
+agent_max_attempts = 3
+git_branch_prefix = "feat/"
+backlog_isolation = true
+
+target_agents = ["antigravity", "claude", "cursor"]
+
+[profiles]
+installed = ["core", "bdd", "ddd", "security"]
+version = "0.1.0"
+
+[security]
+secret_scanning = true
+lockfile_immutability = true
+enforce_lockfile = true
+sandbox_enabled = true
+allowed_commands = ["pytest", "git", "uv", "npm", "npx", "node"]
+reporting_contact = "security@example.com"
