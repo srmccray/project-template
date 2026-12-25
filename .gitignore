@@ -27,3 +27,8 @@ web/test-results/
 .env.local
 .worktrees/
 .DS_Store
+.mutmut-cache/
+.task-prompt.md
+HANDOVER.md
+.specops/*
+!.specops/grandfathered_debt.json
