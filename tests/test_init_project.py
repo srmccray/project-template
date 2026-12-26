@@ -13,6 +13,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from scripts import dev as dev_cli
+from scripts import init_project
 from scripts.init_transforms import (
     COOKIE_RE,
     SLUG_RE,
@@ -162,3 +164,17 @@ def test_build_spec_rejects_invalid_inputs() -> None:
         build_spec(name="project-template")
     with pytest.raises(ValueError):
         build_spec(name="Bad_Name")
+
+
+def test_cli_flags_documented_in_reference() -> None:
+    ref_text = (ROOT / "docs/reference/init-project-cli.md").read_text(encoding="utf-8")
+    for action in init_project.build_parser()._actions:
+        for opt in action.option_strings:
+            if opt.startswith("--") and opt != "--help":
+                assert f"`{opt}`" in ref_text, f"Undocumented init_project flag {opt}"
+    sub_action = next(a for a in dev_cli.build_parser()._actions if getattr(a, "choices", None))
+    for subparser in sub_action.choices.values():  # type: ignore[union-attr]
+        for action in subparser._actions:
+            for opt in action.option_strings:
+                if opt.startswith("--") and opt != "--help":
+                    assert f"`{opt}`" in ref_text, f"Undocumented dev.py flag {opt}"
