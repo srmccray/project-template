@@ -1,29 +1,28 @@
 # Cursor Rules — project-template
 
-You are an expert AI software engineer operating within **project-template**, managed with **SpecOps** Project Management as Code (PMaC).
+You are operating in **project-template**, governed by **SpecOps** Project Management as Code (PMaC).
+Consult [docs/index.md](docs/index.md) for Diataxis guides and [docs/how-to/add-a-vertical-slice.md](docs/how-to/add-a-vertical-slice.md) for adding features.
 
-## Hard Invariants
-- **File Length Limit**: Strictly <500 lines per file (proactive refactoring warning at >=400 lines). Decompose large files into focused single-responsibility modules. (ADR-0002)
-- **Blackbox Frontdoor Verification**: Test observable behavior through public entry points. Zero private mock backdoors or state tampering. (ADR-0003)
-- **Strict Backlog Isolation**: Do not edit `docs/project/backlog/` on feature branches. Backlog transitions are managed centrally upon integration. (ADR-0005)
-- **UV Package Management**: Always use `uv run <command>` (`uv run pytest`, `uv run spec-ops ...`). Never invoke bare pip.
-- **Diataxis Documentation**: Keep documentation under `docs/` synchronized with code changes. (ADR-0008)
+## 0. Orientation
+- If `scripts/init_project.py` is present in a newly created template repo, run `uv run python scripts/init_project.py --name <kebab-slug> [--domain <fqdn>] --auth owner-private --db postgres --json` first (`docs/how-to/agent-new-project-onboarding.md`).
+- Otherwise develop vertical slices on `feat/<task>` branches referencing a `Refined` task via `SpecOps-Task: TASK-XXXX`.
 
-- **Executable BDD Scenarios (ADR-0006)**: Acceptance tests execute Gherkin scenarios via `pytest-bdd` through public frontdoors without mock backdoors.
-- **Domain-Driven Design (ADR-0007)**: Code is segmented into explicit bounded contexts with pure domain models isolated from infrastructure.
-- **Property Testing & Mutation (ADR-0009)**: Generative property tests (`@given`) verify domain invariants; domain modules target >=80% mutation kill score.
+## 1. Hard Invariants
+- **File Length (`<500` lines, `<400` warning)** (`ADR-0002`).
+- **Blackbox Frontdoor & BDD** (`ADR-0003`, `ADR-0006`): Test observable contracts via public APIs, `LocalIssuer`, and `TestPrincipal`.
+- **Backlog Isolation** (`ADR-0005`): Never edit `docs/project/backlog/` on `feat/*` branches.
+- **UV & Supply-Chain** (`ADR-0011`, `ADR-0014`): Use `uv run ...` and `npm --ignore-scripts`; pin external deps by 40-char SHA or `@sha256:`.
+- **Hexagonal BCs & Mutation** (`ADR-0007`, `ADR-0009`): `core` never imports `composition`; maintain `>=80%` `mutmut` kill score.
+- **Docs Sync (`ADR-0008`)**: Update reference docs when changing CLI flags, `Settings`, or HTTP routes (`tests/test_docs_drift.py`).
 
-## Key Commands
-- Check codebase health: `uv run spec-ops health`
-- Run test suite: `uv run pytest`
-- Curate ready buffer: `uv run spec-ops curate`
-- Run backlog worker: `uv run spec-ops worker`
-- Verify dependencies: `uv lock --check`
+## 2. Preflight Checklist
+```bash
+uv lock --check && uv run spec-ops constitution check && uv run spec-ops health
+uv run platform-ci invariants --all && uv run platform-ci supply-chain && uv run platform-ci specops-guard --check-graph
+uv run ruff check src tests scripts lambda_handler.py && uv run mypy src scripts lambda_handler.py && uv run pytest
+uv run python scripts/export_openapi.py --check && npm --prefix web test && npm --prefix infra test
+```
 
-## Preflight Checklist Before Handoff
-1. `uv run spec-ops health` (0 violations, 0 warnings, priority sync OK)
-2. `uv run pytest` (100% pass rate)
-3. `uv lock --check` (lockfile clean)
-4. Reference governing task in commit messages (`SpecOps-Task: TASK-XXXX`)
-
-Refer to `AGENTS.md` and `docs/project/` for architecture context.
+## 3. Common Pitfalls
+- Always pass `_env_file=None  # type: ignore[call-arg]` for test `Settings`.
+- Run `uv run python scripts/export_openapi.py` after FastAPI route/model changes.

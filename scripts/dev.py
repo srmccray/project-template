@@ -72,7 +72,8 @@ def _cmd_up(args: argparse.Namespace) -> int:
                 proc.terminate()
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
+    """Build the CLI argument parser for scripts/dev.py."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -86,8 +87,11 @@ def main(argv: list[str] | None = None) -> int:
     up.add_argument("--api-port", type=int, default=8100)
     up.add_argument("--web-port", type=int, default=5173)
     up.set_defaults(func=_cmd_up)
+    return parser
 
-    args = parser.parse_args(argv)
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     return int(args.func(args))
 
 

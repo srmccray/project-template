@@ -20,6 +20,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from init_docs_templates import (  # noqa: E402
+    render_service_docs_index,
+    render_service_readme,
+)
 from init_transforms import (  # noqa: E402
     APP_NO_DB,
     AUTH_CHOICES,
@@ -60,12 +64,23 @@ TEXT_REWRITE_PATHS = (
     ".github/workflows/mutation.yml",
     ".github/workflows/dependency-audit.yml",
     "AGENTS.md",
+    "CLAUDE.md",
     "GEMINI.md",
+    ".cursorrules",
+    "docs/operating-manual.md",
+    "docs/contributing.md",
+    "docs/tutorials/01-getting-started.md",
+    "docs/how-to/add-a-vertical-slice.md",
+    "docs/how-to/local-development-and-debugging.md",
+    "docs/how-to/external-aws-and-github-bootstrap.md",
+    "docs/reference/architecture-and-runtime-contracts.md",
+    "docs/explanation/architecture-and-polyrepo-model.md",
 )
 
 SELF_CLEANUP_FILES = (
     "scripts/init_project.py",
     "scripts/init_transforms.py",
+    "scripts/init_docs_templates.py",
     "tests/test_init_project.py",
     "tests/test_bdd_initializer.py",
     "tests/features/initializer_dx.feature",
@@ -127,16 +142,8 @@ def _reset_pmac(
         "docs/project/user_stories/REGISTRY.md": "# User Story Registry\n\n| ID | Title | Status |\n|---|---|---|\n",
         "docs/project/backlog/PRIORITY.md": "# Backlog Priority Index\n\nStrict sequential order of execution.\n",
         "docs/project/backlog/ROADMAP.md": "# Delivery Roadmap\n\nAdd milestones when shaping PRDs.\n",
-        "README.md": (
-            f"# {spec.title}\n\n"
-            f"Serverless full-stack service (`{spec.slug}`) with `identity-service` BFF, "
-            "`@srmccray/platform-cdk`, and `platform-ci`.\n"
-        ),
-        "docs/index.md": (
-            f"# {spec.title} Documentation\n\n"
-            "- [External AWS & GitHub Bootstrap](how-to/external-aws-and-github-bootstrap.md)\n"
-            "- [Architecture Decision Records](project/adrs/REGISTRY.md)\n"
-        ),
+        "README.md": render_service_readme(spec),
+        "docs/index.md": render_service_docs_index(spec),
     }
     for rel, content in replacements.items():
         path = root / rel
@@ -347,7 +354,8 @@ def initialize_repository(
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
+    """Build the CLI argument parser for scripts/init_project.py."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", required=True, help="Service slug (kebab-case)")
     parser.add_argument("--stack-name", default=None, help="CloudFormation stack prefix")
@@ -361,7 +369,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skip-lock", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--json", action="store_true")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     spec = build_spec(
         name=args.name,
         stack_name=args.stack_name,

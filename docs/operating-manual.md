@@ -21,7 +21,7 @@ These rules are non-negotiable. Autonomous agents and human contributors must fo
    - Shared backlog files (`docs/project/backlog/`) must never be modified directly on feature branches; transitions are synchronized upon integration.
    - Governed by ADR-0005.
 4. **UV Workspace Package Management**:
-   - All Python tools and dependencies are managed through root UV workspace (`uv run pytest`, `uv run spec-ops ...`). Never invoke bare `pip` or create ad-hoc virtual environments.
+   - All Python tools and dependencies are managed through root UV workspace (`uv run pytest`, `uv lock --check`, `uv run platform-ci invariants --all`, `uv run platform-ci supply-chain`, `uv run platform-ci specops-guard --check-graph`, `uv run ruff check src tests scripts lambda_handler.py`, `uv run ruff format --check src tests scripts lambda_handler.py`, `uv run mypy src scripts lambda_handler.py`, `uv run python scripts/export_openapi.py --check`, `uv run npm --prefix web run lint`, `uv run npm --prefix web run typecheck`, `uv run npm --prefix web test`, `uv run npm --prefix infra test`, `uv run spec-ops ...`). Never invoke bare `pip` or create ad-hoc virtual environments.
 5. **Specification as Code (PMaC)**:
    - Every requirement, persona, architectural decision, and work item lives under `docs/project/` as Markdown with YAML frontmatter.
    - Governed by ADR-0001.
@@ -50,6 +50,25 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 3. **Allowlisted Command Execution**: Autonomous agents are strictly forbidden from executing non-allowlisted shell commands outside approved development toolchains.
 
 <!-- BEGIN CUSTOM INVARIANTS -->
+<!-- platform-ci:begin -->
+- **Zero-Runtime-Bloat Stdlib CI (`platform-ci ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.
+- **Immutable Supply-Chain Pinning (`platform-ci ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.
+- **Upstream-First Polyrepo Contracts (`platform-ci ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.
+- **Automated First-Party Pin Bumps (`platform-ci ADR-0016`)**: Use conventional commits and `bump-pins.yml` with `first_party_owners`.
+<!-- platform-ci:end -->
+4. **Initializing a New Service from This Template (`scripts/init_project.py`)**:
+   - After creating a repository from `srmccray/project-template`, run:
+     ```bash
+     uv run python scripts/init_project.py --name <kebab-slug> [--domain <fqdn>] [--auth owner-private|public-with-owner|multi-user] [--db postgres|none] --json
+     ```
+   - Default posture is fail-closed (`--auth owner-private --db postgres`). The initializer rewrites identifiers, prunes disabled options, resets `docs/project/{product,user_stories,backlog}` while keeping `ADR-0001`–`0018`, removes itself, and prints the external AWS/GitHub/identity-service provisioning checklist.
+5. **Adding Scheduled Jobs**:
+   - Scheduled jobs are omitted from active deployment by default; when a PRD requires cron/collection, route `{"job": ...}` in `lambda_handler.py` and add `createScheduledInvocation` in `infra/lib/service-stack.ts`.
+6. **Bounded Contexts, OpenAPI Sync & Supply-Chain Rules**:
+   - Hexagonal architecture: `src/core/` (zero infrastructure imports in `domain.py`) is imported by `src/composition/`, never the reverse (`uv run platform-ci invariants --all`).
+   - Whenever FastAPI routes or Pydantic response schemas change, run `uv run python scripts/export_openapi.py` and `npm --prefix web run typecheck`.
+   - Pin `@srmccray/platform-cdk` using `npm pkg set "dependencies.@srmccray/platform-cdk=git+https://github.com/srmccray/platform-cdk.git#<40-char-sha>"` and install with `npm --prefix infra install --ignore-scripts`.
+   - Consult `docs/index.md` for full Diataxis guides, runtime contracts, and troubleshooting steps.
 <!-- END CUSTOM INVARIANTS -->
 
 ---
@@ -132,6 +151,18 @@ When picking up engineering work:
 4. **Preflight Verification**:
    - Run `uv run spec-ops health` (verify 0 file limit violations, 0 warnings, and PRIORITY.md sync).
    - Run `uv run pytest` (verify 100% test pass rate across unit, BDD, and Hypothesis property tests).
+   - Run `uv lock --check` (verify quality preflight passes).
+   - Run `uv run platform-ci invariants --all` (verify quality preflight passes).
+   - Run `uv run platform-ci supply-chain` (verify quality preflight passes).
+   - Run `uv run platform-ci specops-guard --check-graph` (verify quality preflight passes).
+   - Run `uv run ruff check src tests scripts lambda_handler.py` (verify quality preflight passes).
+   - Run `uv run ruff format --check src tests scripts lambda_handler.py` (verify quality preflight passes).
+   - Run `uv run mypy src scripts lambda_handler.py` (verify quality preflight passes).
+   - Run `uv run python scripts/export_openapi.py --check` (verify quality preflight passes).
+   - Run `uv run npm --prefix web run lint` (verify quality preflight passes).
+   - Run `uv run npm --prefix web run typecheck` (verify quality preflight passes).
+   - Run `uv run npm --prefix web test` (verify quality preflight passes).
+   - Run `uv run npm --prefix infra test` (verify quality preflight passes).
    - Run `uv run mutmut run` (verify mutant kill score on mutated domain modules).
    - Run `uv lock --check` (verify lockfile synchronization).
 5. **Complete**: Verify all Definition of Done (DoD) criteria; move task to `complete/` or use `spec-ops queue complete <task-id>`, update `PRIORITY.md`, and link commit or PR.
