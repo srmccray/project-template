@@ -15,7 +15,7 @@ scenarios:
 # US-0004 — Human and Agent Diataxis Docs and Automated Drift Gates
 
 ## Governing PRD
-- [`PRD-0002: Human and Agent Diataxis Documentation with Drift Gates`](../../product/accepted/prd-0002-human-and-agent-documentation-with-drift-gates.md)
+- [`PRD-0002: Human and Agent Diataxis Documentation with Drift Gates`](../../product/shipped/prd-0002-human-and-agent-documentation-with-drift-gates.md)
 
 ## Acceptance Criteria
 
