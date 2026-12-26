@@ -1,7 +1,9 @@
 ---
 id: '0004'
 title: "Human and agent Diataxis documentation with automated drift gates"
-status: Refined
+status: Complete
+completed: 2026-12-25
+prs: ["#5"]
 created: 2026-12-25
 target_bc: scripts
 allows_dependencies: true

@@ -1,8 +1,9 @@
 ---
 id: '0002'
 title: Human and Agent Diataxis Documentation with Drift Gates
-status: Accepted
+status: Shipped
 created: 2026-12-25
+shipped_date: 2026-12-25
 target_persona: Nina, Priya, Devon
 component: docs
 ---
@@ -30,4 +31,4 @@ component: docs
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0004`: Human and agent Diataxis documentation with automated drift gates](../../backlog/refined/0004-human-and-agent-diataxis-documentation-and-drift-gates.md)
+- [`TASK-0004`: Human and agent Diataxis documentation with automated drift gates](../../backlog/complete/0004-human-and-agent-diataxis-documentation-and-drift-gates.md)
